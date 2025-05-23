@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="sk-agent/MCP.SSE.Client.csproj" />
+  <Project Path="BeConnected.AppHost/BeConnected.AppHost.csproj" />
+  <Project Path="BeConnected.ServiceDefaults/BeConnected.ServiceDefaults.csproj" />
+</Solution>

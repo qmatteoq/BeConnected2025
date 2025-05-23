@@ -1,0 +1,79 @@
+﻿@page "/"
+@rendermode InteractiveServer
+@using Microsoft.SemanticKernel
+@using Microsoft.SemanticKernel.Agents
+@using Microsoft.SemanticKernel.Connectors.OpenAI
+@using ModelContextProtocol.Client
+@using ModelContextProtocol.Protocol
+@using Markdig
+@inject IConfiguration configuration
+@inject Kernel kernel
+
+<PageTitle>Home</PageTitle>
+
+<h1>Hello, world!</h1>
+
+<div>
+    <label for="userPrompt">Enter your prompt:</label>
+    <input id="userPrompt" @bind="UserPrompt" placeholder="Type something..." />
+    <button class="btn btn-primary" @onclick="() => OnSubmit()">Submit</button>
+</div>
+
+<div>
+    <h2>Response:</h2>
+    @((MarkupString)MarkdownToHtml(Response))
+</div>
+
+@code {
+    private string MarkdownToHtml(string markdown)
+    {
+        if (string.IsNullOrEmpty(markdown))
+            return string.Empty;
+            
+        // Convert markdown to HTML
+        var pipeline = new MarkdownPipelineBuilder()
+            .UseAdvancedExtensions()
+            .Build();
+        return Markdig.Markdown.ToHtml(markdown, pipeline);
+    }
+    private string UserPrompt { get; set; } = string.Empty;
+
+    private string Response { get; set; } = string.Empty;
+
+    private async Task OnSubmit()
+    {
+        var serviceUri = $"{configuration.GetValue<string>("services:events-http-typescript:http:0")}/sse";
+
+        await using var mcpClient = await McpClientFactory.CreateAsync(
+        new SseClientTransport(new()
+            {
+                Name = "MyFirstMCP",
+                Endpoint = new Uri($"{serviceUri}"),
+            })
+        );
+
+        var tools = await mcpClient.ListToolsAsync();
+        foreach (var tool in tools)
+        {
+            Console.WriteLine($"Tool: {tool.Name} - {tool.Description}");
+        }
+
+        kernel.Plugins.AddFromFunctions("MyFirstMCP", tools.Select(x => x.AsKernelFunction()));
+
+        OpenAIPromptExecutionSettings executionSettings = new()
+        {
+            FunctionChoiceBehavior = FunctionChoiceBehavior.Auto(options: new() { RetainArgumentTypes = true })
+        };
+
+        ChatCompletionAgent agent = new ChatCompletionAgent()
+        {
+            Name = "LeaveRequestAgent",
+            Instructions = @"You are an agent that can help people with questions about technical events",
+            Kernel = kernel,
+            Arguments = new(executionSettings)
+        };
+
+        var response = await agent.InvokeAsync(UserPrompt).FirstAsync();
+        Response = response.Message.Content;
+    }
+}

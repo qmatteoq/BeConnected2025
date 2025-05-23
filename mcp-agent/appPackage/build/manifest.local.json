@@ -1,0 +1,62 @@
+{
+    "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.20/MicrosoftTeams.schema.json",
+    "version": "1.0.0",
+    "manifestVersion": "1.20",
+    "id": "81a2fdea-f799-40d5-92af-73631b752c98",
+    "name": {
+        "short": "mcp-agent-local",
+        "full": "Mcp Agent"
+    },
+    "developer": {
+        "name": "Microsoft",
+        "mpnId": "",
+        "websiteUrl": "https://microsoft.com",
+        "privacyUrl": "https://privacy.microsoft.com/privacystatement",
+        "termsOfUseUrl": "https://www.microsoft.com/legal/terms-of-use"
+    },
+    "description": {
+        "short": "Sample bot that uses OpenAI",
+        "full": "Sample bot that uses OpenAI"
+    },
+    "icons": {
+        "outline": "outline.png",
+        "color": "color.png"
+    },
+    "accentColor": "#FFFFFF",
+    "staticTabs": [
+        {
+            "entityId": "conversations",
+            "scopes": [
+                "personal"
+            ]
+        },
+        {
+            "entityId": "about",
+            "scopes": [
+                "personal"
+            ]
+        }
+    ],
+    "bots": [
+        {
+            "botId": "a64f6a18-7271-4621-b4f0-7be789ef54d2",
+            "scopes": [
+                "personal",
+                "team",
+                "groupChat"
+            ],
+            "isNotificationOnly": false,
+            "supportsCalling": false,
+            "supportsVideo": false,
+            "supportsFiles": false
+        }
+    ],
+    "validDomains": [
+        "mjv459jv-3978.euw.devtunnels.ms",
+        "*.botframework.com"
+    ],
+    "webApplicationInfo": {
+        "id": "a64f6a18-7271-4621-b4f0-7be789ef54d2",
+        "resource": "api://botid-a64f6a18-7271-4621-b4f0-7be789ef54d2"
+    }
+}
